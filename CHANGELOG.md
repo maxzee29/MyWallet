@@ -2,6 +2,12 @@
 
 All notable changes to FadDompet are documented in this file.
 
+## [1.5.0]
+
+- Added a profile: tap the card at the top of Settings to change your name. The name is used in the dashboard greeting and avatar. Leave it empty to remove it.
+- Added an icon picker to the category form. Choose from about 80 icons, or keep Automatic to pick an icon from the category name. Default categories can have their icon changed too.
+- Bumped the app version to 1.5.0.
+
 ## [1.4.5]
 
 - Fixed restoring a backup: backups made after changing Material You, language or menu label options were rejected as invalid. The theme setting is now accepted, and unknown values fall back to the default theme.

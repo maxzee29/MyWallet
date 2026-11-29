@@ -62,10 +62,10 @@ class SettingsPage extends ConsumerWidget {
         children: [
           Text('Pengaturan', style: theme.textTheme.displayMedium),
           const SizedBox(height: AppSpacing.xl),
-          _SettingsBanner(
-            title: 'MyWallet',
-            subtitle: aboutSubtitle,
-            onTap: () => _showAboutSheet(context, versionLabel),
+          _ProfileBanner(
+            name: settings?.userName?.trim() ?? '',
+            onTap: () =>
+                _showNameDialog(context, ref, settings?.userName?.trim() ?? ''),
           ),
           const SizedBox(height: AppSpacing.xxl),
           const _SectionLabel('Preferensi'),
@@ -199,6 +199,26 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showNameDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+  ) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => _NameDialog(initialName: currentName),
+    );
+    if (name == null) return;
+
+    await ref.read(settingsRepositoryProvider).setUserName(name);
+    if (!context.mounted) return;
+    TopToast.show(
+      context,
+      name.isEmpty ? 'Nama dihapus.' : 'Nama berhasil diperbarui.',
+      type: TopToastType.success,
     );
   }
 
@@ -817,22 +837,20 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Kartu berwarna di bagian atas berisi nama aplikasi dan versinya.
-class _SettingsBanner extends StatelessWidget {
-  const _SettingsBanner({
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+/// Kartu berwarna di bagian atas berisi profil pengguna. Ketuk untuk mengganti nama.
+class _ProfileBanner extends StatelessWidget {
+  const _ProfileBanner({required this.name, required this.onTap});
 
-  final String title;
-  final String subtitle;
+  final String name;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = context.accent;
+    final initial = name.isEmpty
+        ? 'M'
+        : String.fromCharCode(name.runes.first).toUpperCase();
 
     return PressableSurface(
       onTap: onTap,
@@ -854,16 +872,20 @@ class _SettingsBanner extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: _settingsIconSize,
-              height: _settingsIconSize,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.account_balance_wallet_rounded,
-                color: AppColors.onDark,
-                size: 26,
+              child: Center(
+                child: Text(
+                  initial,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppColors.onDark,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.lg),
@@ -872,7 +894,9 @@ class _SettingsBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    name.isEmpty ? 'Belum ada nama' : name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: AppColors.onDark,
                       fontWeight: FontWeight.w900,
@@ -880,7 +904,7 @@ class _SettingsBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    subtitle,
+                    'Ketuk untuk mengubah nama',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.onDarkMuted,
                     ),
@@ -888,8 +912,119 @@ class _SettingsBanner extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.onDark),
+            const Icon(Icons.edit_rounded, color: AppColors.onDark),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.pop(context, _controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Ubah Nama'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 24,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _save(),
+        decoration: InputDecoration(
+          labelText: tr('Nama pengguna'),
+          hintText: tr('Contoh: Rina'),
+          helperText: tr('Nama ini hanya dipakai untuk menyapa kamu di MyWallet.'),
+        ),
+      ),
+      actions: [
+        AppFormActions(
+          secondaryLabel: 'Batal',
+          primaryLabel: 'Simpan',
+          onSecondaryPressed: () => Navigator.pop(context),
+          onPrimaryPressed: _save,
+        ),
+      ],
+    );
+  }
+}
+
+class _IconChoice extends StatelessWidget {
+  const _IconChoice({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.colorScheme.brightness == Brightness.dark;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: selected
+                ? color.withValues(alpha: 0.18)
+                : (isDark ? AppColors.darkSurfaceSoft : AppColors.surfaceSoft),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: selected
+                  ? color
+                  : (isDark
+                        ? AppColors.darkBorderSubtle
+                        : AppColors.borderSubtle),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Icon(
+            icon,
+            color: selected ? color : theme.colorScheme.onSurfaceVariant,
+            size: 22,
+          ),
         ),
       ),
     );
@@ -1400,6 +1535,7 @@ class _CategoryManagerSheet extends ConsumerWidget {
           type: result.type,
           groupName: result.groupName,
           colorValue: result.colorValue,
+          iconKey: result.iconKey,
         );
       } else {
         await repository.updateCategory(
@@ -1408,6 +1544,7 @@ class _CategoryManagerSheet extends ConsumerWidget {
           type: result.type,
           groupName: result.groupName,
           colorValue: result.colorValue,
+          iconKey: result.iconKey,
         );
       }
       if (!context.mounted) return;
@@ -1550,6 +1687,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   late final TextEditingController _groupController;
   late CategoryType _type;
   late int _colorValue;
+  late String _iconKey;
+  late final List<String> _iconChoices;
 
   static const _colors = [
     AppColors.expenseRed,
@@ -1572,6 +1711,13 @@ class _CategoryDialogState extends State<_CategoryDialog> {
         ? CategoryType.income
         : CategoryType.expense;
     _colorValue = category?.colorValue ?? AppColors.primary.toARGB32();
+    _iconKey = category?.iconKey ?? 'category';
+
+    // Ikon yang sedang dipakai tetap tampil walau tidak ada di daftar pilihan.
+    _iconChoices = [...categoryIconChoices];
+    if (_iconKey != 'category' && !_iconChoices.contains(_iconKey)) {
+      _iconChoices.insert(0, _iconKey);
+    }
   }
 
   @override
@@ -1639,6 +1785,46 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                   ),
               ],
             ),
+            const SizedBox(height: AppSpacing.xl),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Ikon',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                _IconChoice(
+                  icon: Icons.auto_awesome_rounded,
+                  label: 'Otomatis',
+                  selected: _iconKey == 'category',
+                  color: Color(_colorValue),
+                  onTap: () => setState(() => _iconKey = 'category'),
+                ),
+                for (final key in _iconChoices)
+                  _IconChoice(
+                    icon: categoryIconFromKey(key),
+                    label: key,
+                    selected: _iconKey == key,
+                    color: Color(_colorValue),
+                    onTap: () => setState(() => _iconKey = key),
+                  ),
+              ],
+            ),
+            if (_iconKey == 'category') ...[
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Ikon dipilih otomatis sesuai nama kategori.',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1657,6 +1843,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                 groupName: _groupController.text.trim(),
                 type: _type,
                 colorValue: _colorValue,
+                iconKey: _iconKey,
               ),
             );
           },
@@ -1672,12 +1859,14 @@ class _CategoryFormResult {
     required this.groupName,
     required this.type,
     required this.colorValue,
+    required this.iconKey,
   });
 
   final String name;
   final String groupName;
   final CategoryType type;
   final int colorValue;
+  final String iconKey;
 }
 
 String _autoLockLabel(int value) {

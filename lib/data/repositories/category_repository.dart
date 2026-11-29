@@ -21,6 +21,7 @@ class CategoryRepository {
     required CategoryType type,
     required String groupName,
     required int colorValue,
+    String iconKey = 'category',
   }) async {
     final trimmedName = name.trim();
     final trimmedGroup = groupName.trim().isEmpty
@@ -43,7 +44,7 @@ class CategoryRepository {
         name: trimmedName,
         type: type.value,
         groupName: trimmedGroup,
-        iconKey: 'category',
+        iconKey: iconKey,
         colorValue: colorValue,
         isDefault: const Value(false),
         createdAt: now,
@@ -58,6 +59,7 @@ class CategoryRepository {
     required CategoryType type,
     required String groupName,
     required int colorValue,
+    String? iconKey,
   }) async {
     final trimmedName = name.trim();
     final trimmedGroup = groupName.trim().isEmpty
@@ -82,6 +84,7 @@ class CategoryRepository {
             type: type.value,
             groupName: trimmedGroup,
             colorValue: colorValue,
+            iconKey: iconKey ?? category.iconKey,
             updatedAt: DateTime.now(),
           )
           .toCompanion(true),

@@ -51,6 +51,22 @@ class SettingsRepository {
     });
   }
 
+  /// Mengganti nama pengguna. Nama kosong menghapus nama.
+  Future<void> setUserName(String? value) async {
+    final settings = await _database.appSettingsDao.getSettings();
+    if (settings == null) return;
+
+    final name = value?.trim();
+    await _database.appSettingsDao.updateSettings(
+      settings
+          .copyWith(
+            userName: Value(name == null || name.isEmpty ? null : name),
+            updatedAt: DateTime.now(),
+          )
+          .toCompanion(true),
+    );
+  }
+
   Future<void> setThemeMode(String value) async {
     final settings = await _database.appSettingsDao.getSettings();
     if (settings == null) return;

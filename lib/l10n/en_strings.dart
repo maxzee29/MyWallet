@@ -526,4 +526,12 @@ const Map<String, String> kEnglishStrings = {
   'bulan lalu': 'last month',
   'periode yang sama bulan lalu': 'the same period last month',
   'tanpa label menu': 'no menu labels',
+  'Ikon': 'Icon',
+  'Otomatis': 'Automatic',
+  'Ikon dipilih otomatis sesuai nama kategori.': 'The icon is chosen automatically from the category name.',
+  'Ubah Nama': 'Change Name',
+  'Ketuk untuk mengubah nama': 'Tap to change your name',
+  'Belum ada nama': 'No name yet',
+  'Nama berhasil diperbarui.': 'Name updated.',
+  'Nama dihapus.': 'Name removed.',
 };

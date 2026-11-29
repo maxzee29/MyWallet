@@ -2,6 +2,87 @@ import 'package:flutter/material.dart';
 
 import '../../data/local/database/app_database.dart';
 
+/// Ikon yang bisa dipilih saat membuat atau mengedit kategori.
+const List<String> categoryIconChoices = [
+  'food',
+  'fastfood',
+  'coffee',
+  'drink',
+  'bakery',
+  'daily-shopping',
+  'cart',
+  'transport',
+  'bike',
+  'train',
+  'fuel',
+  'parking',
+  'vacation',
+  'hotel',
+  'home-needs',
+  'rent',
+  'repair',
+  'electricity',
+  'water',
+  'internet',
+  'phone',
+  'laundry',
+  'installment',
+  'insurance',
+  'tax',
+  'subscription',
+  'cloud',
+  'streaming',
+  'music',
+  'game',
+  'cinema',
+  'hangout',
+  'fashion',
+  'beauty',
+  'hobby',
+  'camera',
+  'gift',
+  'pets',
+  'kids',
+  'plant',
+  'medicine',
+  'pharmacy',
+  'doctor',
+  'hospital',
+  'self-care',
+  'sport',
+  'book',
+  'course',
+  'certificate',
+  'stationery',
+  'print',
+  'work-tools',
+  'productivity',
+  'religion',
+  'donation',
+  'savings',
+  'investment',
+  'chart',
+  'emergency-fund',
+  'bank',
+  'wallet',
+  'money',
+  'salary',
+  'bonus',
+  'commission',
+  'allowance',
+  'sales',
+  'service',
+  'freelance',
+  'interest',
+  'cashback',
+  'refund',
+  'aid',
+  'star',
+  'heart',
+  'other',
+  'generic',
+];
+
 IconData categoryIconForEntry(CategoryEntry? category) {
   return categoryIconFromKey(
     category?.iconKey ?? 'category',
@@ -193,6 +274,56 @@ IconData? _iconByKey(String key) {
       return Icons.diversity_1_rounded;
     case 'loan-in':
       return Icons.account_balance_rounded;
+    case 'fastfood':
+      return Icons.fastfood_rounded;
+    case 'coffee':
+      return Icons.coffee_rounded;
+    case 'bakery':
+      return Icons.bakery_dining_rounded;
+    case 'cart':
+      return Icons.shopping_cart_rounded;
+    case 'bike':
+      return Icons.two_wheeler_rounded;
+    case 'train':
+      return Icons.train_rounded;
+    case 'hotel':
+      return Icons.hotel_rounded;
+    case 'repair':
+      return Icons.build_rounded;
+    case 'phone':
+      return Icons.smartphone_rounded;
+    case 'music':
+      return Icons.music_note_rounded;
+    case 'camera':
+      return Icons.photo_camera_rounded;
+    case 'beauty':
+      return Icons.content_cut_rounded;
+    case 'pets':
+      return Icons.pets_rounded;
+    case 'kids':
+      return Icons.child_care_rounded;
+    case 'plant':
+      return Icons.yard_rounded;
+    case 'pharmacy':
+      return Icons.local_pharmacy_rounded;
+    case 'religion':
+      return Icons.mosque_rounded;
+    case 'chart':
+      return Icons.bar_chart_rounded;
+    case 'bank':
+      return Icons.account_balance_rounded;
+    case 'wallet':
+      return Icons.account_balance_wallet_rounded;
+    case 'money':
+      return Icons.attach_money_rounded;
+    case 'star':
+      return Icons.star_rounded;
+    case 'heart':
+      return Icons.favorite_rounded;
+    case 'other':
+      return Icons.more_horiz_rounded;
+    case 'generic':
+      return Icons.category_rounded;
   }
   return null;
 }
